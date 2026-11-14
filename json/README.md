@@ -14,8 +14,15 @@ its JSON as aeson's generic instances make it (fields by name, `Maybe` as
 null, a two-constructor sum as `{"contents":..,"tag":..}`), `js.from(s, j)`
 the value read back.
 
+`Real.bend`: a time as the Double Haskell writes (`rl.time(secs, ns)`): the
+Double nearest secs + ns/10^9, ties to even, and of the decimals that read
+back as it the shortest, the nearest (floatToDigits), with a 16-bit-limb
+bignum where Bend's Nat (2^48) is too small.
+
 **Checked.** `probe/Aeson.bend` reads the Haskell backend's own responses
-(aeson's bytes) and writes them back: the same bytes, every one.
+(aeson's bytes) and writes them back: the same bytes, every one; the stamps
+`/api/wait` sends are the same bytes as the Haskell backend's
+(`server/test/compare.sh`).
 
 Laws: not yet stated (wanted: `js.parse(js.show(j)) == Some j`, and
 `js.from(s, Some(js.to(s, v))) == Some v`).
