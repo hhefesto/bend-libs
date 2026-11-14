@@ -11,7 +11,7 @@ import ./Stat.bend as S
 # What it means: a site is a function from paths (wai's pieces) to what is
 # there: a file (its bytes, kind, size and time), a directory, or nothing.
 # A request means, for GET and HEAD only (else 405): a piece that starts
-# with "." is nothing; a file is sent (200) with its media type (by its
+# with "." is forbidden (403); a file is sent (200) with its media type (by its
 # name's end, as mime-types has it), Last-Modified and Accept-Ranges, or
 # 304 if If-Modified-Since says that very time, or 206 for one byte range;
 # a directory named with its "/" is its index.html; one named without it is
@@ -200,15 +200,22 @@ def fs.look(+full: String, +req: W.wr.Req) -> IO(W.wr.Resp):
     st : S.fs.Stat <- S.fs.stat(full)
     fs.at(st, full, req)
 
-def fs.get(ok: Bool, bad: Bool, +root: String, +req: W.wr.Req) -> IO(W.wr.Resp):
-  match ok bad:
+def fs.get(ok: Bool, hidden: Bool, +root: String, +req: W.wr.Req) -> IO(W.wr.Resp):
+  match ok hidden:
     case False{} x:
       IO.pure(W.wr.Resp, fs.text(405, "Only GET or HEAD is supported"))
     case True{} True{}:
-      IO.pure(W.wr.Resp, fs.missing())
+      IO.pure(W.wr.Resp, fs.text(403, "Forbidden"))
     case True{} False{}:
       fs.look(root ++ "/" ++ String.join(W.wr.req.path(req), "/"), req)
 
-# A request to the site under root
+def fs.site(none: Bool, +root: String, +req: W.wr.Req) -> IO(W.wr.Resp):
+  match none:
+    case True{}:
+      IO.pure(W.wr.Resp, W.wr.Resp{404, [], W.wr.Text{"no site here"}})
+    case False{}:
+      fs.get(String.eq(W.wr.req.method(req), "GET") || String.eq(W.wr.req.method(req), "HEAD"), fs.hidden(W.wr.req.path(req)), root, req)
+
+# A request to the site under root ("": no site)
 def fs.serve(+root: String, +req: W.wr.Req) -> IO(W.wr.Resp):
-  fs.get(String.eq(W.wr.req.method(req), "GET") || String.eq(W.wr.req.method(req), "HEAD"), fs.hidden(W.wr.req.path(req)) || String.eq(root, ""), root, req)
+  fs.site(String.eq(root, ""), root, req)
