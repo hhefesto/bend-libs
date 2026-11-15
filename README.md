@@ -16,6 +16,8 @@ laws, what is checked how), and could become a repository of its own.
 | `text/` | text, Data.Char | Data.Text's functions on Bend's String |
 | `time/` | time | days and ISO 8601 times since 1970 |
 | `entropy/` | entropy | bytes from /dev/urandom |
+| `bcrypt/` | bcrypt (Crypto.BCrypt) | bcrypt(cost, salt, password), and its text `$2y$NN$...` |
+| `bucket/` | Limit.hs | token buckets: a try is let through iff the visitor's bucket and the shared one hold one |
 
 Checks: `bend PROOF.bend --verdict` in each library with laws,
 `lib/mutants.sh NAME` (each law catches a mistake made on purpose), and the
