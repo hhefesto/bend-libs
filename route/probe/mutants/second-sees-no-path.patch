@@ -1,0 +1,11 @@
+--- a/Route.bend	2026-11-15 07:34:50.200058076 -0600
++++ b/Route.bend	2026-11-15 07:34:50.203074009 -0600
+@@ -427,7 +427,7 @@
+     case rt.Raw{} qs:
+       rt.Hit{rt.req.path(req, qs)}
+     case rt.Alt{+x, +y} qs:
+-      rt.alt(rt.In(x), rt.In(y), rt.go(x, req, qs), u => rt.go(y, req, qs))
++      rt.alt(rt.In(x), rt.In(y), rt.go(x, req, qs), u => rt.go(y, req, []))
+     case rt.Nothing{} qs:
+       rt.No{rt.NotFound{}}
+ 

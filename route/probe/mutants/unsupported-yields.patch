@@ -1,0 +1,11 @@
+--- a/Route.bend	2026-11-15 07:34:50.132581202 -0600
++++ b/Route.bend	2026-11-15 07:34:50.136073960 -0600
+@@ -276,7 +276,7 @@
+     case rt.Unsupported{} rt.Unread{m}:
+       rt.Unread{m}
+     case rt.Unsupported{} y:
+-      rt.Unsupported{}
++      y
+     case rt.Unread{m} y:
+       rt.Unread{m}
+ 

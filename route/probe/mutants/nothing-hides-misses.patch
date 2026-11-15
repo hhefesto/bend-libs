@@ -1,0 +1,11 @@
+--- a/Route.bend	2026-11-15 07:34:50.100677437 -0600
++++ b/Route.bend	2026-11-15 07:34:50.104073937 -0600
+@@ -268,7 +268,7 @@
+ def rt.why.max(a: rt.Why, b: rt.Why) -> rt.Why:
+   match a b:
+     case rt.NotFound{} y:
+-      y
++      rt.NotFound{}
+     case rt.NotAllowed{} rt.NotFound{}:
+       rt.NotAllowed{}
+     case rt.NotAllowed{} y:

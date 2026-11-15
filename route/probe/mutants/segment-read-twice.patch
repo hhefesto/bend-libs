@@ -1,0 +1,11 @@
+--- a/Route.bend	2026-11-15 07:35:41.294754330 -0600
++++ b/Route.bend	2026-11-15 07:35:41.298108395 -0600
+@@ -402,6 +402,8 @@
+ # What a request means to an API, its path still to go being ps.
+ def rt.go(+a: rt.Api, +req: W.wr.Req, +ps: List<&2, String>) -> rt.Res<rt.In(a)>:
+   match a ps:
++    case rt.Seg{+s, rt.Alt{+x, +y}} Con{+p, +rest}:
++      rt.seg.at(rt.In(rt.Alt{x, y}), String.eq(s, p), u => rt.alt(rt.In(x), rt.In(y), rt.go(x, req, rest), v => rt.go(y, req, p <> rest)))
+     case rt.Seg{+s, +k} Con{+p, +rest}:
+       rt.seg.at(rt.In(k), String.eq(s, p), u => rt.go(k, req, rest))
+     case rt.Seg{s, k} Nil{}:

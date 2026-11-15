@@ -1,0 +1,11 @@
+--- a/Route.bend	2026-11-15 07:34:50.166002739 -0600
++++ b/Route.bend	2026-11-15 07:34:50.169073984 -0600
+@@ -285,7 +285,7 @@
+     case rt.Hit{v}:
+       rt.Hit{Inr{v}}
+     case rt.Bad{m}:
+-      rt.Bad{m}
++      rt.No{w}
+     case rt.No{w2}:
+       rt.No{rt.why.max(w, w2)}
+ 
