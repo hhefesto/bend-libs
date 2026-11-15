@@ -32,3 +32,52 @@ static void __attribute__((constructor)) fs_stat_use(void) {
   io_eff(CID(fs.stat.raw), fs_stat_run);
 }
 #endif
+
+// fs.ls.raw(path) means the names in a directory, but "." and "..", in
+// bytewise order (readdir(3) gives them in none); a directory that does not
+// open fails with errno. (Base has no readdir.)
+#include <dirent.h>
+#include <stdlib.h>
+
+#ifdef CID(fs.ls.raw)
+static int fs_ls_cmp(const void* a, const void* b) {
+  return strcmp(*(char* const*)a, *(char* const*)b);
+}
+
+Term fs_ls_run(Env e, Term* f, IoWork* w) {
+  u64   n    = 0;
+  char* path = io_cstr(e, f[0], &n);
+  DIR*  d    = io_nul(path, n) ? NULL : opendir(path);
+  int   code = io_nul(path, n) ? EILSEQ : errno;
+  free(path);
+  if (d == NULL) {
+    return io_fail(e, (u32)code, NULL);
+  }
+  u64    len = 0, cap = 64;
+  char** xs  = io_mem(malloc(cap * sizeof(char*)));
+  struct dirent* de;
+  while ((de = readdir(d)) != NULL) {
+    if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) {
+      continue;
+    }
+    if (len == cap) {
+      cap *= 2;
+      xs = io_mem(realloc(xs, cap * sizeof(char*)));
+    }
+    xs[len++] = io_mem(strdup(de->d_name));
+  }
+  closedir(d);
+  qsort(xs, len, sizeof(char*), fs_ls_cmp);
+  Term list = term_pak(CID(Nil), 0);
+  for (u64 i = len; i > 0; i -= 1) {
+    list = io_node(e, CID(Con), io_str(e, xs[i - 1], strlen(xs[i - 1])), list);
+    free(xs[i - 1]);
+  }
+  free(xs);
+  return io_done(e, list);
+}
+
+static void __attribute__((constructor)) fs_ls_use(void) {
+  io_eff(CID(fs.ls.raw), fs_ls_run);
+}
+#endif

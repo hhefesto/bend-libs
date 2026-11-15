@@ -21,3 +21,7 @@ def fs.stat(path: String) -> IO(fs.Stat):
   do IO<fs.Stat>:
     r : U32 & (Nat & (Nat & Nat)) <- fs.stat.raw(path)
     return fs.stat.of(r)
+
+# the names in a directory, but "." and "..", bytewise sorted
+def fs.ls.raw(path: String) -> IO(Result<&1, &1, U32 & String, List<&2, String>>):
+  import "./effs/files.c"

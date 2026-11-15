@@ -14,7 +14,8 @@ import ./Stat.bend as S
 # with "." is forbidden (403); a file is sent (200) with its media type (by its
 # name's end, as mime-types has it), Last-Modified and Accept-Ranges, or
 # 304 if If-Modified-Since says that very time, or 206 for one byte range;
-# a directory named with its "/" is its index.html; one named without it is
+# a directory named with its "/" is its index.html (or .htm), or else its
+# listing (defaultListing's HTML, below); one named without it is
 # a 302 to the same path with "/"; anything else is 404.
 #
 # `fs.plan` is that meaning, pure (what to answer, given what stat says);
@@ -172,20 +173,216 @@ def fs.slashed(ps: List<&2, String>) -> Bool:
     case Con{p, t}:
       fs.slashed(t)
 
+# A directory's listing (wai-app-static's defaultListing)
+# ------------------------------------------------------
+#
+# What it means: a directory with no index is shown as an HTML table of what
+# it holds but hidden names: its folders, then its files, each by name
+# (folders first, ".." the first of them below the top), each file with its
+# time ("%d-%b-%Y %X", UTC) and size (B, KB, MB, GB, each step past 1024, in
+# whole units with commas), rows alternating; the same bytes as
+# defaultListing's.
+
+type fs.Ent is Data:
+  fs.Dir{name: String}
+  fs.Doc{name: String, size: Nat, secs: Nat}
+
+# blaze-html's escaping (in text and in attributes)
+def fs.esc(s: String) -> String:
+  match s:
+    case SNil{}:
+      ""
+    case SCon{Chr{+c}, t}:
+      Bool.pick(String, U32.is_eq(c, 38), "&amp;", Bool.pick(String, U32.is_eq(c, 60), "&lt;", Bool.pick(String, U32.is_eq(c, 62), "&gt;",
+        Bool.pick(String, U32.is_eq(c, 34), "&quot;", Bool.pick(String, U32.is_eq(c, 39), "&#39;", SCon{Chr{c}, ""}))))) ++ fs.esc(t)
+
+# digits (least significant first) with a comma before each three that more follow
+def fs.commas.go(s: String) -> String:
+  match s:
+    case SCon{a, SCon{b, SCon{c, SCon{d, e}}}}:
+      SCon{a, SCon{b, SCon{c, SCon{Chr{44}, fs.commas.go(SCon{d, e})}}}}
+    case x:
+      x
+
+def fs.commas(+n: Nat, +unit: String) -> String:
+  String.reverse(fs.commas.go(String.reverse(Nat.show(n)))) ++ " " ++ unit
+
+def fs.size(+n: Nat) -> String:
+  Bool.pick(String, Nat.is_le(n, 1024n), fs.commas(n, "B"),
+  Bool.pick(String, Nat.is_le(Nat.div(n, 1024n), 1024n), fs.commas(Nat.div(n, 1024n), "KB"),
+  Bool.pick(String, Nat.is_le(Nat.div(n, 1048576n), 1024n), fs.commas(Nat.div(n, 1048576n), "MB"), fs.commas(Nat.div(n, 1073741824n), "GB"))))
+
+# "14-Nov-2026 02:29:54"
+def fs.stamp.ymd(+ymd: String, +secs: Nat) -> String:
+  String.take(String.drop(ymd, 8n), 2n) ++ "-" ++ fs.month(T.tm.num(String.take(String.drop(ymd, 5n), 2n))) ++ "-" ++ String.take(ymd, 4n)
+    ++ " " ++ T.tm.clock(Nat.mod(secs, 86400n))
+
+def fs.stamp(+secs: Nat) -> String:
+  fs.stamp.ymd(T.tm.ymd(Nat.div(secs, 86400n)), secs)
+
+def fs.ent.name(e: fs.Ent) -> String:
+  match e:
+    case fs.Dir{n}:
+      n
+    case fs.Doc{n, s, t}:
+      n
+
+def fs.ent.le(a: fs.Ent, b: fs.Ent) -> Bool:
+  match a b:
+    case fs.Dir{x} fs.Dir{y}:
+      String.is_le(x, y)
+    case fs.Doc{x, s, t} fs.Doc{y, s2, t2}:
+      String.is_le(x, y)
+    case fs.Dir{x} fs.Doc{y, s, t}:
+      True{}
+    case fs.Doc{x, s, t} fs.Dir{y}:
+      False{}
+
+def fs.show.name(+n: String) -> String:
+  Bool.pick(String, String.is_empty(n), "root", n)
+
+def fs.ups(n: Nat) -> String:
+  match n:
+    case 0n:
+      ""
+    case 1n+p:
+      "../" ++ fs.ups(p)
+
+# the heading: "root", then each piece, each but the last a link up to it
+def fs.heading(+slash: Bool, ps: List<&2, String>) -> String:
+  match ps:
+    case Nil{}:
+      "/"
+    case Con{+x, Nil{}}:
+      fs.esc(fs.show.name(x))
+    case Con{+x, +t}:
+      "<a href=\"" ++ fs.esc(Bool.pick(String, Nat.is_eq(Nat.sub(List.length(&2, String, t), Bool.pick(Nat, slash, 0n, 1n)), 0n), ".",
+          fs.ups(Nat.sub(List.length(&2, String, t), Bool.pick(Nat, slash, 0n, 1n))))) ++ "\">" ++ fs.esc(fs.show.name(x)) ++ "</a> / " ++ fs.heading(slash, t)
+
+# a row's link: the name, under the current directory when the path has no "/" at its end
+def fs.href(rev: List<&2, String>, +name: String) -> String:
+  match rev:
+    case Nil{}:
+      name
+    case Con{+cur, t}:
+      Bool.pick(String, String.is_empty(cur), name, cur ++ "/" ++ name)
+
+def fs.row(e: fs.Ent, +alt: Bool, +rev: List<&2, String>, +folder: String) -> String:
+  match e:
+    case fs.Dir{+n}:
+      Bool.pick(String, alt, "<tr class=\"alt\">", "<tr>") ++ "<td class=\"first\"><img src=\"" ++ fs.esc(folder) ++ "\" alt=\"Folder\"></td><td><a href=\""
+        ++ fs.esc(fs.href(rev, Bool.pick(String, String.is_empty(n), "..", n))) ++ "\">" ++ fs.esc(Bool.pick(String, String.is_empty(n), "..", n))
+        ++ "</a></td><td class=\"date\"></td><td class=\"size\"></td></tr>"
+    case fs.Doc{+n, +size, +secs}:
+      Bool.pick(String, alt, "<tr class=\"alt\">", "<tr>") ++ "<td class=\"first\"></td><td><a href=\"" ++ fs.esc(fs.href(rev, n)) ++ "\">" ++ fs.esc(n)
+        ++ "</a></td><td class=\"date\">" ++ fs.stamp(secs) ++ "</td><td class=\"size\">" ++ fs.size(size) ++ "</td></tr>"
+
+def fs.rows(es: List<&2, fs.Ent>, +alt: Bool, +rev: List<&2, String>, +folder: String) -> String:
+  match es:
+    case Nil{}:
+      ""
+    case Con{e, t}:
+      fs.row(e, alt, rev, folder) ++ fs.rows(t, Bool.not(alt), rev, folder)
+
+def fs.style() -> String:
+  String.join(["table { margin: 0 auto; width: 760px; border-collapse: collapse; font-family: 'sans-serif'; }",
+    "table, th, td { border: 1px solid #353948; }",
+    "td.size { text-align: right; font-size: 0.7em; width: 50px }",
+    "td.date { text-align: right; font-size: 0.7em; width: 130px }",
+    "td { padding-right: 1em; padding-left: 1em; }",
+    "th.first { background-color: white; width: 24px }",
+    "td.first { padding-right: 0; padding-left: 0; text-align: center }",
+    "tr { background-color: white; }",
+    "tr.alt { background-color: #A3B5BA}",
+    "th { background-color: #3C4569; color: white; font-size: 1.125em; }",
+    "h1 { width: 760px; margin: 1em auto; font-size: 1em; font-family: sans-serif }",
+    "img { width: 20px }",
+    "a { text-decoration: none }", ""], "\n")
+
+def fs.top(ps: List<&2, String>) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{p, Nil{}}:
+      String.is_empty(p)
+    case x:
+      False{}
+
+def fs.nonempty(ps: List<&2, String>) -> List<&2, String>:
+  List.filter(~String, ~(s => Bool.not(String.is_empty(s))), ps)
+
+# The listing of a directory at the path's pieces, of what it holds
+def fs.listing(+ps: List<&2, String>, +es: List<&2, fs.Ent>) -> String:
+  "<html><head><title>" ++ fs.esc(Bool.pick(String, String.is_empty(String.join(ps, "/")), "root folder", String.join(ps, "/"))) ++ "</title><style>" ++ fs.style()
+    ++ "</style></head><body><h1>" ++ fs.heading(fs.slashed(ps), "" <> fs.nonempty(ps)) ++ "</h1><table><thead><th class=\"first\"><img src=\""
+    ++ fs.esc(fs.ups(Nat.sub(List.length(&2, String, ps), 1n)) ++ ".hidden/haskell.png") ++ "\"></th><th>Name</th><th>Modified</th><th>Size</th></thead><tbody>"
+    ++ fs.rows(List.sort(~fs.Ent, ~(a => b => fs.ent.le(a, b)), Bool.pick(List<&2, fs.Ent>, fs.top(ps), es, fs.Dir{""} <> es)), False{}, List.reverse(&2, String, ps),
+         fs.ups(Nat.sub(List.length(&2, String, ps), 1n)) ++ ".hidden/folder.png")
+    ++ "</tbody></table></body></html>"
+
+def fs.ent.of(+n: String, st: S.fs.Stat) -> List<&2, fs.Ent>:
+  match st:
+    case S.fs.Stat{+k, +size, +secs, ns}:
+      Bool.pick(List<&2, fs.Ent>, U32.is_eq(k, 1), [fs.Doc{n, size, secs}], Bool.pick(List<&2, fs.Ent>, U32.is_eq(k, 2), [fs.Dir{n}], []))
+
+def fs.ents.at(hidden: Bool, +dir: String, +n: String, rest: Unit -> IO(List<&2, fs.Ent>)) -> IO(List<&2, fs.Ent>):
+  match hidden:
+    case True{}:
+      rest(Unit{})
+    case False{}:
+      IO.bind(S.fs.Stat, List<&2, fs.Ent>, S.fs.stat(dir ++ n),
+        st => IO.bind(List<&2, fs.Ent>, List<&2, fs.Ent>, rest(Unit{}), es => IO.pure(List<&2, fs.Ent>, List.append(&2, fs.Ent, fs.ent.of(n, st), es))))
+
+def fs.ents(+dir: String, ns: List<&2, String>) -> IO(List<&2, fs.Ent>):
+  match ns:
+    case Nil{}:
+      IO.pure(List<&2, fs.Ent>, [])
+    case Con{+n, t}:
+      fs.ents.at(String.starts_with(n, "."), dir, n, u => fs.ents(dir, t))
+
+def fs.listed(+ps: List<&2, String>, es: List<&2, fs.Ent>) -> W.wr.Resp:
+  W.wr.Resp{200, [W.wr.H{"Content-Type", "text/html; charset=utf-8"}], W.wr.Text{fs.listing(ps, es)}}
+
+def fs.ls.got(+dir: String, +ps: List<&2, String>, r: Result<&1, &1, U32 & String, List<&2, String>>) -> IO(W.wr.Resp):
+  match r:
+    case Fail{e}:
+      IO.pure(W.wr.Resp, fs.missing())
+    case Done{ns}:
+      IO.bind(List<&2, fs.Ent>, W.wr.Resp, fs.ents(dir, ns), es => IO.pure(W.wr.Resp, fs.listed(ps, es)))
+
+# a directory (its path ends in "/") listed
+def fs.list(+dir: String, +req: W.wr.Req) -> IO(W.wr.Resp):
+  do IO<W.wr.Resp>:
+    r : Result<&1, &1, U32 & String, List<&2, String>> <- S.fs.ls.raw(dir)
+    fs.ls.got(dir, W.wr.req.path(req), r)
+
 # The machine
 # -----------
 
-def fs.index.at(st: S.fs.Stat, +path: String, +req: W.wr.Req) -> W.wr.Resp:
+def fs.index.pick(file: Bool, +path: String, st: S.fs.Stat, +req: W.wr.Req, other: Unit -> IO(W.wr.Resp)) -> IO(W.wr.Resp):
+  match file:
+    case True{}:
+      IO.pure(W.wr.Resp, fs.file(path, path, st, req))
+    case False{}:
+      other(Unit{})
+
+def fs.index.or(st: S.fs.Stat, +path: String, +req: W.wr.Req, other: Unit -> IO(W.wr.Resp)) -> IO(W.wr.Resp):
   match st:
     case S.fs.Stat{+k, size, secs, ns}:
-      Bool.pick(W.wr.Resp, U32.is_eq(k, 1), fs.file(path, path, S.fs.Stat{k, size, secs, ns}, req), fs.missing())
+      fs.index.pick(U32.is_eq(k, 1), path, S.fs.Stat{k, size, secs, ns}, req, other)
 
+# a directory's index (a file by that name in it), else other
+def fs.index(+full: String, +name: String, +req: W.wr.Req, other: Unit -> IO(W.wr.Resp)) -> IO(W.wr.Resp):
+  do IO<W.wr.Resp>:
+    st : S.fs.Stat <- S.fs.stat(full ++ name)
+    fs.index.or(st, full ++ name, req, other)
+
+# a directory named with its "/": its index.html or index.htm, else its
+# listing; named without: a 302 to the path with "/"
 def fs.dir(slashed: Bool, +full: String, +req: W.wr.Req) -> IO(W.wr.Resp):
   match slashed:
     case True{}:
-      do IO<W.wr.Resp>:
-        st : S.fs.Stat <- S.fs.stat(full ++ "index.html")
-        return fs.index.at(st, full ++ "index.html", req)
+      fs.index(full, "index.html", req, u => fs.index(full, "index.htm", req, v => fs.list(full, req)))
     case False{}:
       IO.pure(W.wr.Resp, W.wr.Resp{302, [W.wr.H{"Content-Type", "text/plain"}, W.wr.H{"Location", W.wr.req.raw(req) ++ "/"}], W.wr.Text{"Redirect"}})
 
