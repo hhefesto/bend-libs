@@ -24,5 +24,10 @@ bignum where Bend's Nat (2^48) is too small.
 `/api/wait` sends are the same bytes as the Haskell backend's
 (`server/test/compare.sh`).
 
-Laws: not yet stated (wanted: `js.parse(js.show(j)) == Some j`, and
+**Laws** (`PROPOSED.bend`, proved in `PROOF.bend`, `--verdict` too): `run_append`,
+the reader is a fold over the text (reading two pieces one after the other
+is reading them joined), so a text read piece by piece as it comes reads as
+the whole. Mutant (`../mutants.sh json`): end-of-text-forgets, caught.
+
+Not yet (wanted: `js.parse(js.show(j)) == Some j`, and
 `js.from(s, Some(js.to(s, v))) == Some v`).

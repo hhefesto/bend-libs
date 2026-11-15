@@ -1,0 +1,11 @@
+--- a/Json.bend	2026-11-15 07:38:25.717262990 -0600
++++ b/Json.bend	2026-11-15 07:38:25.719186007 -0600
+@@ -1035,7 +1035,7 @@
+ def js.run(cs: String, st: js.St) -> js.St:
+   match cs:
+     case SNil{}:
+-      st
++      js.bad()
+     case SCon{Chr{+c}, t}:
+       js.run(t, js.step(st, c))
+ 
