@@ -1,9 +1,15 @@
-# Bend libraries for mugen-web's backend
+# bend-libs: a web backend's libraries in Bend
 
-Each directory is a library that does, in Bend, the job a Hackage library
-does for the Haskell backend (`backend/`). Each imports only Base and the
-libraries below it (never the app), has its own README (what it means, its
-laws, what is checked how), and could become a repository of its own.
+Each directory is a library that does, in [Bend](https://github.com/HigherOrderCO/Bend)
+2, the job a Hackage library does for a Haskell web backend. Each imports
+only Base and the libraries beside it, and has its own README: what it
+means, its laws, and what is checked how.
+
+They were written for mugen-app (mugen's chat in a browser), as the Bend
+backend that replaced its Haskell one, and are kept apart from it here. A
+README's `backend/`, `server/` or `server/test/compare.sh` is that app's
+(its Haskell backend, its Bend server, and the script that compares the
+two).
 
 | Library | Replaces | Meaning in one line |
 |---|---|---|
@@ -11,14 +17,41 @@ laws, what is checked how), and could become a repository of its own.
 | `route/` | servant, servant-server, http-api-data | an API is a value; it means a partial function from requests to its inputs (a sum over its routes), and its server's type is a function of it |
 | `json/` | aeson, scientific, vector | a JSON value is a tree; aeson's text of it, read back, is it; a shape describes a type and its codec |
 | `files/` | wai-app-static | a site is a function from paths to files; GET means the file, with its type, time and range |
+| `md/` | cmark-gfm | GitHub's Markdown as HTML |
 | `sha2/` | cryptohash-sha256 | SHA-256 (FIPS 180-4) |
 | `radix/` | base16-bytestring, base64-bytestring | bytes and their text in base 16 and 64, each the other's inverse |
 | `text/` | text, Data.Char | Data.Text's functions on Bend's String |
 | `time/` | time | days and ISO 8601 times since 1970 |
 | `entropy/` | entropy | bytes from /dev/urandom |
 | `bcrypt/` | bcrypt (Crypto.BCrypt) | bcrypt(cost, salt, password), and its text `$2y$NN$...` |
-| `bucket/` | Limit.hs | token buckets: a try is let through iff the visitor's bucket and the shared one hold one |
+| `bucket/` | a rate limiter | token buckets: a try is let through iff the visitor's bucket and the shared one hold one |
 
-Checks: `bend PROOF.bend --verdict` in each library with laws,
-`lib/mutants.sh NAME` (each law catches a mistake made on purpose), and the
-probes in each `probe/`.
+## Using them
+
+A Bend file imports a library by its path, so put this repository beside
+your code and import what you need:
+
+```python
+import Base
+import ../bend-libs/json/Json.bend as J
+import ../bend-libs/route/Route.bend as R
+```
+
+In a Nix build, copy the flake's source next to yours (mugen-app copies it
+to `lib/` and imports `../lib/json/Json.bend`). `wire/`'s and `files/`'s C
+effects (`effs/`) are built in by `bend FILE.bend -o BINARY` with clang.
+
+## Checks
+
+`nix flake check` runs them all with the pinned Bend (2.0.39, from
+bend-frp):
+
+- **proofs**: `bend PROOF.bend --verdict` in each library with laws
+  (`wire`, `route`, `json`, `md`, `bucket`), rechecked by the BendTT kernel;
+- **mutants**: `./mutants.sh NAME`: each patch in a library's
+  `probe/mutants/` breaks it on purpose, and its laws must catch every one;
+- **modules**: `bend FILE.bend --check-only` on every library's modules
+  (`wire/Serve.bend` and `files/` use foreign effects, which the check
+  names and nothing else);
+- the probes in each `probe/` compare a library against the Hackage one's
+  answers, and are run by hand.

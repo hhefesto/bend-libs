@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# lib/mutants.sh NAME...: each library's laws must catch each mistake in its
+# ./mutants.sh NAME...: each library's laws must catch each mistake in its
 # probe/mutants/: every patch there breaks the library on purpose, one
-# mistake at a time (patch -p1 from lib/NAME), and PROOF.bend must fail on
-# each. bend on PATH; the copies are made in .build/mutants and removed.
+# mistake at a time (patch -p1 from NAME/), and PROOF.bend must fail on
+# each. bend on PATH; the copies are made in a temporary directory and
+# removed.
 set -eu
 lib=$(cd "$(dirname "$0")" && pwd)
-w=$lib/../.build/mutants
+t=$(mktemp -d)
+w=$t/mutants
 bad=0
 for name in "$@"; do
   for p in "$lib/$name"/probe/mutants/*.patch; do
@@ -16,5 +18,5 @@ for name in "$@"; do
     else echo "$name/$n: NOT CAUGHT"; bad=1; fi
   done
 done
-rm -rf "$w"
+rm -rf "$t"
 exit $bad

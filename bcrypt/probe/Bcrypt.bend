@@ -2,7 +2,7 @@ import Base
 import ../Bcrypt.bend as B
 import ../../wire/Wire.bend as W
 
-# Is lib/bcrypt bcrypt? On the vectors of Openwall's crypt_blowfish tests
+# Is bcrypt/ bcrypt? On the vectors of Openwall's crypt_blowfish tests
 # (wrapper.c; OpenBSD's are among them): each password checks against its
 # text, and the text made again from its cost and salt is the text (read
 # as "$2y$"); and on texts the Haskell backend's library made. `bend probe/Bcrypt.bend -o /tmp/bp && /tmp/bp`: a line each,
