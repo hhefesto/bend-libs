@@ -21,7 +21,7 @@ two).
 | `sha2/` | cryptohash-sha256 | SHA-256 (FIPS 180-4) |
 | `radix/` | base16-bytestring, base64-bytestring | bytes and their text in base 16 and 64, each the other's inverse |
 | `text/` | text, Data.Char | Data.Text's functions on Bend's String |
-| `time/` | time | days and ISO 8601 times since 1970 |
+| `time/` | time, text-iso8601 | days and ISO 8601 times since 1970; a UTCTime read as aeson 2.2 reads one, with its words (standalone: [bend-time](https://github.com/hhefesto/bend-time), hub `hhefesto-time@1.2.0.0`) |
 | `entropy/` | entropy | bytes from /dev/urandom |
 | `bcrypt/` | bcrypt (Crypto.BCrypt) | bcrypt(cost, salt, password), and its text `$2y$NN$...` |
 | `bucket/` | a rate limiter | token buckets: a try is let through iff the visitor's bucket and the shared one hold one |
