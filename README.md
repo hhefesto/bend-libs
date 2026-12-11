@@ -26,6 +26,19 @@ two).
 | `bcrypt/` | bcrypt (Crypto.BCrypt) | bcrypt(cost, salt, password), and its text `$2y$NN$...` |
 | `bucket/` | a rate limiter | token buckets: a try is let through iff the visitor's bucket and the shared one hold one |
 
+Libraries in repositories of their own only, written for the Bend ports
+of docxty, directo and xpsOasis. (Each library above also has one,
+`hhefesto/bend-NAME`, where it grows first; a page's runtime is
+[bend-frp](https://github.com/hhefesto/bend-frp), hub `hhefesto-frp`.)
+
+| Library | Replaces | Meaning in one line |
+|---|---|---|
+| [bend-pg](https://github.com/hhefesto/bend-pg) | postgresql-simple | a query is SQL and its arguments (psql variables, never in its text); a script is queries run by one psql, in one transaction when it says so, its answer one JSON value |
+| [bend-zip](https://github.com/hhefesto/bend-zip) | zip-archive, zlib's inflate | a ZIP of text files written; a ZIP read as zip-archive 0.4.3.2 reads one, its entries out one at a time; raw DEFLATE inflated, streamed and capped |
+| [bend-html](https://github.com/hhefesto/bend-html) | tagsoup, network-uri, css-text, xss-sanitize | HTML read and written as tagsoup 0.14.8 does, sanitized as xss-sanitize 0.3.7.2 does, URIs and style declarations as network-uri and css-text read them |
+| [bend-crypto](https://github.com/hhefesto/bend-crypto) | crypton's ECC (P-256) | numbers mod a 256-bit prime (Montgomery), P-256's points, ECDH, ECDSA with RFC 6979's nonce |
+| [bend-webpush](https://github.com/hhefesto/bend-webpush) | web-push | a push's payload encrypted for a subscription (aesgcm, RFC 8291's steps), VAPID's JWT signed (ES256), the request a push service takes |
+
 ## Using them
 
 A Bend file imports a library by its path, so put this repository beside
