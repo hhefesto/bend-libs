@@ -15,12 +15,12 @@ two).
 |---|---|---|
 | `wire/` | http-types, wai, warp | a connection's bytes are the requests they read as, each answered alone; an application is a function from requests to responses, middlewares compose as functions |
 | `route/` | servant, servant-server, http-api-data | an API is a value; it means a partial function from requests to its inputs (a sum over its routes), and its server's type is a function of it |
-| `json/` | aeson, scientific, vector | a JSON value is a tree; aeson's text of it, read back, is it; a shape describes a type and its codec |
+| `json/` | aeson, scientific, vector | a JSON value is a tree; aeson's text of it, read back, is it; a shape describes a type and its codec (standalone: [bend-json](https://github.com/hhefesto/bend-json), hub `hhefesto-json@1.1.0.0`) |
 | `files/` | wai-app-static | a site is a function from paths to files; GET means the file, with its type, time and range |
 | `md/` | cmark-gfm, commonmark | GitHub's Markdown as HTML; CommonMark as commonmark-hs writes it, with a safe mode (raw HTML as text, sanitized targets, heading ids), in the standalone [bend-md](https://github.com/hhefesto/bend-md)'s Cm.bend (hub `hhefesto-markdown@1.2.0.0`) |
 | `sha2/` | cryptohash-sha256 | SHA-256 (FIPS 180-4) |
 | `radix/` | base16-bytestring, base64-bytestring | bytes and their text in base 16 and 64, each the other's inverse |
-| `text/` | text, Data.Char | Data.Text's functions on Bend's String (the standalone [bend-text](https://github.com/hhefesto/bend-text) adds toTitle and Data.Char's classes, GHC's, hub `hhefesto-text@1.1.0.0`) |
+| `text/` | text, Data.Char | Data.Text's functions on Bend's String (the standalone [bend-text](https://github.com/hhefesto/bend-text) adds toTitle and Data.Char's classes, GHC's, hub `hhefesto-text@1.4.0.0`) |
 | `time/` | time, text-iso8601 | days and ISO 8601 times since 1970; a UTCTime read as aeson 2.2 reads one, with its words (standalone: [bend-time](https://github.com/hhefesto/bend-time), hub `hhefesto-time@1.2.0.0`) |
 | `entropy/` | entropy | bytes from /dev/urandom |
 | `bcrypt/` | bcrypt (Crypto.BCrypt) | bcrypt(cost, salt, password), and its text `$2y$NN$...` |
@@ -29,7 +29,7 @@ two).
 Libraries in repositories of their own only, written for the Bend ports
 of docxty, directo and xpsOasis. (Each library above also has one,
 `hhefesto/bend-NAME`, where it grows first; a page's runtime is
-[bend-frp](https://github.com/hhefesto/bend-frp), hub `hhefesto-frp`.)
+[bend-frp](https://github.com/hhefesto/bend-frp), hub `hhefesto-frp@1.2.0.0`.)
 
 | Library | Replaces | Meaning in one line |
 |---|---|---|
