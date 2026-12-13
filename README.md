@@ -27,7 +27,7 @@ two).
 | `bucket/` | a rate limiter | token buckets: a try is let through iff the visitor's bucket and the shared one hold one |
 
 Libraries in repositories of their own only, written for the Bend ports
-of docxty, directo and xpsOasis. (Each library above also has one,
+of docxty, directo, xpsOasis and Spectra. (Each library above also has one,
 `hhefesto/bend-NAME`, where it grows first; a page's runtime is
 [bend-frp](https://github.com/hhefesto/bend-frp), hub `hhefesto-frp@1.2.0.0`.)
 
@@ -38,6 +38,7 @@ of docxty, directo and xpsOasis. (Each library above also has one,
 | [bend-html](https://github.com/hhefesto/bend-html) | tagsoup, network-uri, css-text, xss-sanitize | HTML read and written as tagsoup 0.14.8 does, sanitized as xss-sanitize 0.3.7.2 does, URIs and style declarations as network-uri and css-text read them |
 | [bend-crypto](https://github.com/hhefesto/bend-crypto) | crypton's ECC (P-256) | numbers mod a 256-bit prime (Montgomery), P-256's points, ECDH, ECDSA with RFC 6979's nonce |
 | [bend-webpush](https://github.com/hhefesto/bend-webpush) | web-push | a push's payload encrypted for a subscription (aesgcm, RFC 8291's steps), VAPID's JWT signed (ES256), the request a push service takes |
+| [bend-libm](https://github.com/hhefesto/bend-libm) | glibc's libm (binary64) | glibc 2.42's generic `exp` and `log`, operation for operation on software binary64 (bend-collections' F64): each answers glibc's bits on x86-64 (its non-FMA build) |
 
 ## Using them
 
