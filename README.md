@@ -38,7 +38,7 @@ of docxty, directo, xpsOasis and Spectra. (Each library above also has one,
 | [bend-html](https://github.com/hhefesto/bend-html) | tagsoup, network-uri, css-text, xss-sanitize | HTML read and written as tagsoup 0.14.8 does, sanitized as xss-sanitize 0.3.7.2 does, URIs and style declarations as network-uri and css-text read them |
 | [bend-crypto](https://github.com/hhefesto/bend-crypto) | crypton's ECC (P-256) | numbers mod a 256-bit prime (Montgomery), P-256's points, ECDH, ECDSA with RFC 6979's nonce |
 | [bend-webpush](https://github.com/hhefesto/bend-webpush) | web-push | a push's payload encrypted for a subscription (aesgcm, RFC 8291's steps), VAPID's JWT signed (ES256), the request a push service takes |
-| [bend-libm](https://github.com/hhefesto/bend-libm) | glibc's libm (binary64) | glibc 2.42's generic `exp`, `log` and `pow`, operation for operation on software binary64 (bend-collections' F64): each answers glibc's bits on x86-64 (its non-FMA build); decimal text read as glibc's `strtod` reads it (correctly rounded, subnormals, overflow, `inf`, `nan`) |
+| [bend-libm](https://github.com/hhefesto/bend-libm) | glibc's libm (binary64) | glibc 2.42's generic `exp`, `log`, `pow`, `sin` and `cos`, operation for operation on software binary64 (bend-collections' F64): each answers glibc's bits on x86-64 (its non-FMA build); decimal text read as glibc's `strtod` reads it (correctly rounded, subnormals, overflow, `inf`, `nan`) |
 
 ## Using them
 
