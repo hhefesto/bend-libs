@@ -29,7 +29,7 @@ two).
 Libraries in repositories of their own only, written for the Bend ports
 of docxty, directo, xpsOasis and Spectra. (Each library above also has one,
 `hhefesto/bend-NAME`, where it grows first; a page's runtime is
-[bend-frp](https://github.com/hhefesto/bend-frp), hub `hhefesto-frp@1.4.0.0`.)
+[bend-frp](https://github.com/hhefesto/bend-frp), hub `hhefesto-frp@1.5.0.0`.)
 
 | Library | Replaces | Meaning in one line |
 |---|---|---|
