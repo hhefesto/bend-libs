@@ -15,7 +15,7 @@ two).
 |---|---|---|
 | `wire/` | http-types, wai, warp | a connection's bytes are the requests they read as, each answered alone; an application is a function from requests to responses, middlewares compose as functions |
 | `route/` | servant, servant-server, http-api-data | an API is a value; it means a partial function from requests to its inputs (a sum over its routes), and its server's type is a function of it |
-| `json/` | aeson, scientific, vector | a JSON value is a tree; aeson's text of it, read back, is it; a shape describes a type and its codec (standalone: [bend-json](https://github.com/hhefesto/bend-json), hub `hhefesto-json@1.1.0.0`) |
+| `json/` | aeson, scientific, vector | a JSON value is a tree; aeson's text of it, read back, is it; a shape describes a type and its codec; a document as written (Doc.bend: number texts and member order kept, errors' line and column) (standalone: [bend-json](https://github.com/hhefesto/bend-json), hub `hhefesto-json@1.2.0.0`) |
 | `files/` | wai-app-static | a site is a function from paths to files; GET means the file, with its type, time and range |
 | `md/` | cmark-gfm, commonmark | GitHub's Markdown as HTML; CommonMark as commonmark-hs writes it, with a safe mode (raw HTML as text, sanitized targets, heading ids), in the standalone [bend-md](https://github.com/hhefesto/bend-md)'s Cm.bend (hub `hhefesto-markdown@1.2.0.0`) |
 | `sha2/` | cryptohash-sha256 | SHA-256 (FIPS 180-4) |
