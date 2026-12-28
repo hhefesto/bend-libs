@@ -29,7 +29,7 @@ two).
 Libraries in repositories of their own only, written for the Bend ports
 of docxty, directo, xpsOasis and Spectra. (Each library above also has one,
 `hhefesto/bend-NAME`, where it grows first; a page's runtime is
-[bend-frp](https://github.com/hhefesto/bend-frp), hub `hhefesto-frp@1.6.0.0`; its master, 265432b, adds the wall clock (`QClock`), `Visit{url}` and `kit.img`, not on the hub yet. [bend-wire](https://github.com/hhefesto/bend-wire), `wire/`'s own repository, master b546f07, adds `url.enc.component`, `url.mailto`, `url.email.valid` and a hub package, not on the hub yet.)
+[bend-frp](https://github.com/hhefesto/bend-frp), hub `hhefesto-frp@1.6.0.0`; its master, 54a4cc6, adds the wall clock (`QClock`), `Visit{url}`, `kit.img` and `Desk.bend` (a desk of free windows: drag, stretch, raise, an 8 px magnet, kept in the browser; a port of AASpectra's AAnalyzer.Desk), not on the hub yet. [bend-wire](https://github.com/hhefesto/bend-wire), `wire/`'s own repository, master b546f07, adds `url.enc.component`, `url.mailto`, `url.email.valid` and a hub package, not on the hub yet.)
 
 | Library | Replaces | Meaning in one line |
 |---|---|---|
